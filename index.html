@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Theresa’s Terrible Luck</title>
+
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#101b3a;
+      --card:#0f1730cc;
+      --card2:#101a36cc;
+      --border:#22315d;
+      --text:#eef2ff;
+      --muted:#b8c0e0;
+      --soft:#9aa6d8;
+      --good:#46d39a;
+      --warn:#ffcf5a;
+      --bad:#ff6b6b;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --gap: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 600px at 30% -10%, #2a3a79 0%, transparent 60%),
+                  radial-gradient(900px 500px at 90% 10%, #3e2a79 0%, transparent 55%),
+                  linear-gradient(160deg, var(--bg1), var(--bg2));
+      min-height: 100vh;
+    }
+
+    .wrap{ max-width: 980px; margin: 0 auto; padding: 18px 14px 80px; }
+    header{
+      display:flex; align-items:flex-start; justify-content:space-between; gap: 12px;
+      margin: 8px 0 14px;
+    }
+    h1{ margin:0; font-size: 28px; letter-spacing: .2px; }
+    .subtitle{ margin: 6px 0 0; color: var(--muted); }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+      color: var(--soft);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .grid{ display:grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 860px){
+      .grid{ grid-template-columns: 1.1fr .9fr; }
+    }
+
+    .card{
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .card h2{ margin:0 0 10px; font-size: 18px; }
+    .card h3{ margin:0 0 8px; font-size: 16px; color: var(--text); }
+
+    label{ display:block; margin: 10px 0 6px; font-weight: 800; color: var(--soft); }
+
+    input, select, button{
+      width: 100%;
+      font-size: 16px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 12px;
+      outline: none;
+    }
+    input::placeholder{ color: rgba(238,242,255,.5); }
+    select{ appearance:none; }
+
+    .row{ display:flex; gap: var(--gap); flex-wrap: wrap; }
+    .row > div{ flex: 1; min-width: 160px; }
+
+    button{
+      cursor: pointer;
+      font-weight: 900;
+      border: 1px solid rgba(255,255,255,.18);
+      background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06));
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.12);
+      transform: translateZ(0);
+    }
+    button:active{ transform: translateY(1px); }
+
+    .btn-primary{
+      background: linear-gradient(180deg, rgba(70,211,154,.40), rgba(70,211,154,.10));
+      border-color: rgba(70,211,154,.35);
+    }
+    .btn-danger{
+      background: linear-gradient(180deg, rgba(255,107,107,.35), rgba(255,107,107,.10));
+      border-color: rgba(255,107,107,.35);
+    }
+
+    .small{ font-size: 12px; color: rgba(184,192,224,.9); }
+    .divider{ height:1px; background: rgba(255,255,255,.10); margin: 12px 0; }
+
+    .roll-grid{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px){
+      .roll-grid{ grid-template-columns: repeat(4, 1fr); }
+      .wrap{ padding-bottom: 92px; }
+    }
+
+    .roll-btn{
+      padding: 14px 0;
+      font-size: 18px;
+      border-radius: 16px;
+      font-weight: 950;
+      background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      margin: 6px 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .pill b{ color: var(--text); }
+
+    .meter{
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      padding: 12px;
+    }
+    .bar{
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.12);
+      overflow: hidden;
+    }
+    .fill{
+      height: 100%;
+      width: 50%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--good), var(--warn), var(--bad));
+      filter: saturate(1.1);
+    }
+    .meter-top{
+      display:flex; align-items:flex-end; justify-content:space-between; gap: 12px;
+      margin-bottom: 10px;
+    }
+    .big{
+      font-size: 28px;
+      font-weight: 950;
+      letter-spacing: .2px;
+      line-height: 1;
+    }
+    .tag{
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    table{ width:100%; border-collapse: collapse; overflow:hidden; border-radius: 14px; }
+    th, td{ text-align:left; padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,.10); }
+    th{ color: var(--soft); font-size: 13px; }
+
+    .sticky{
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      padding: 10px 12px;
+      background: rgba(8,12,24,.88);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(255,255,255,.12);
+    }
+    .sticky .inner{ max-width: 980px; margin: 0 auto; display:flex; gap:10px; }
+    .sticky .inner button{ flex: 1; padding: 14px 10px; border-radius: 16px; }
+
+    .hint{
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: rgba(238,242,255,.86);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Theresa’s Terrible Luck</h1>
+        <p class="subtitle">I NEVER GET ANY FUCKING CARDS</p>
+      </div>
+      <div class="badge" id="topBadge">No game loaded</div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Setup + Logging -->
+      <div class="card">
+        <h2>Create / Open Game</h2>
+
+        <label>Game name</label>
+        <input id="gameName" placeholder="Friday Night Catan" />
+
+        <label>Your name (optional)</label>
+        <input id="soloName" placeholder="Theresa" />
+
+        <div class="row" style="margin-top:10px;">
+          <div><button class="btn-primary" id="createGameBtn">Create Game</button></div>
+          <div><button id="loadGameBtn">Load Latest Game</button></div>
+        </div>
+
+        <div class="hint small" id="gameStatus">Tip: Add this site to your Home Screen so it feels like an app.</div>
+
+        <div class="divider"></div>
+
+        <div id="logArea" style="display:none;">
+          <h2>Log Events</h2>
+
+          <div class="row">
+            <div>
+              <label>Dice Roll</label>
+              <select id="rollValue">
+                <option>2</option><option>3</option><option>4</option><option>5</option>
+                <option>6</option><option selected>7</option><option>8</option>
+                <option>9</option><option>10</option><option>11</option><option>12</option>
+              </select>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="btn-primary" id="logRollBtn">Log Roll</button>
+            </div>
+          </div>
+
+          <div class="small" style="margin-top:10px;">Or tap a number (fastest):</div>
+          <div class="roll-grid" id="rollGrid"></div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <div>
+              <label>Resource gained</label>
+              <select id="resourceSelect">
+                <option value="brick">Brick</option>
+                <option value="wood">Wood</option>
+                <option value="sheep">Sheep</option>
+                <option value="wheat">Wheat</option>
+                <option value="ore">Ore</option>
+              </select>
+            </div>
+            <div>
+              <label>Count</label>
+              <input id="resourceCount" type="number" value="1" min="1" inputmode="numeric" />
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button id="logResourceBtn">Log Resource</button>
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:10px;">
+            <div><button class="btn-danger" id="undoBtn">Undo last</button></div>
+          </div>
+          <p class="small" id="undoStatus" style="margin:8px 0 0;"></p>
+        </div>
+      </div>
+
+      <!-- Right: Stats -->
+      <div class="card" id="statsArea" style="display:none;">
+        <h2>Stats</h2>
+
+        <div class="meter">
+          <div class="meter-top">
+            <div>
+              <div class="small">Luck Score</div>
+              <div class="big" id="luckBig">—</div>
+            </div>
+            <div class="tag" id="luckTag">—</div>
+          </div>
+
+          <div class="bar"><div class="fill" id="luckFill" style="width:50%"></div></div>
+          <div class="small" id="luckExplain" style="margin-top:10px;"></div>
+
+          <div class="divider"></div>
+
+          <div class="row">
+            <div class="pill">🎲 Rolls: <b id="rollCount">0</b></div>
+            <div class="pill">🦹 7s: <b id="sevenCount">0</b></div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <h3>Roll frequency</h3>
+          <div id="rollStats"></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <h3>Your resources</h3>
+          <div id="resourceStats"></div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <h3>Recent events</h3>
+          <div id="recentEvents"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sticky" id="stickyBar" style="display:none;">
+    <div class="inner">
+      <button class="btn-primary" id="stickyRoll7">Quick log 7</button>
+      <button id="stickyUndo">Undo</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs, query,
+      orderBy, limit, serverTimestamp, onSnapshot,
+      updateDoc, increment, deleteDoc
+    } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+    // Firebase config (yours)
+    const firebaseConfig = {
+      apiKey: "AIzaSyCM42jXOWUQ1irBOUeF47QduTqjoMSMBT8",
+      authDomain: "unlucky-again.firebaseapp.com",
+      projectId: "unlucky-again",
+      storageBucket: "unlucky-again.firebasestorage.app",
+      messagingSenderId: "292024118754",
+      appId: "1:292024118754:web:d50148b725c94880df5dbb",
+      measurementId: "G-4SS184YLN0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentGameId = null;
+    let soloName = "Player";
+    let latestEventDocRef = null;
+    let latestEventData = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function setTopBadge(text){ $("topBadge").textContent = text; }
+    function setStatus(text){ $("gameStatus").textContent = text; }
+    function setUndoStatus(text){ $("undoStatus").textContent = text; }
+
+    function showAppUI(){
+      $("logArea").style.display = "block";
+      $("statsArea").style.display = "block";
+      $("stickyBar").style.display = "block";
+    }
+
+    function buildRollGrid(){
+      const grid = $("rollGrid");
+      grid.innerHTML = "";
+      for(let r=2;r<=12;r++){
+        const b = document.createElement("button");
+        b.className = "roll-btn";
+        b.textContent = r;
+        b.addEventListener("click", ()=>logRollDirect(r));
+        grid.appendChild(b);
+      }
+    }
+
+    async function createGame(){
+      const name = ($("gameName").value || "Untitled Game").trim();
+      soloName = ($("soloName").value || "Player").trim();
+
+      const gameRef = await addDoc(collection(db,"games"),{
+        name, soloName, createdAt: serverTimestamp()
+      });
+      currentGameId = gameRef.id;
+
+      await addDoc(collection(db,"tallies"),{
+        gameId: currentGameId,
+        tallies: { brick:0, wood:0, sheep:0, wheat:0, ore:0 },
+        updatedAt: serverTimestamp()
+      });
+
+      buildRollGrid();
+      showAppUI();
+      listen();
+      setTopBadge(`Tracking: ${soloName}`);
+      setStatus(`Game created: ${name}`);
+      setUndoStatus("");
+    }
+
+    async function loadLatestGame(){
+      const q = query(collection(db,"games"), orderBy("createdAt","desc"), limit(1));
+      const snap = await getDocs(q);
+      if(snap.empty) return alert("No games found.");
+
+      const g = snap.docs[0];
+      currentGameId = g.id;
+      soloName = (g.data().soloName || "Player").trim();
+
+      buildRollGrid();
+      showAppUI();
+      listen();
+      setTopBadge(`Tracking: ${soloName}`);
+      setStatus(`Loaded latest game: ${g.data().name}`);
+      setUndoStatus("");
+    }
+
+    async function logRoll(){
+      if(!currentGameId) return alert("Create or load a game first.");
+      const roll = Number($("rollValue").value);
+      await logRollDirect(roll);
+    }
+
+    async function logRollDirect(roll){
+      if(!currentGameId) return alert("Create or load a game first.");
+      await addDoc(collection(db,"events"),{
+        gameId: currentGameId,
+        type: "roll",
+        roll,
+        createdAt: serverTimestamp()
+      });
+      $("rollValue").value = String(roll);
+    }
+
+    async function logResource(){
+      if(!currentGameId) return alert("Create or load a game first.");
+      const res = $("resourceSelect").value;
+      const count = Number($("resourceCount").value);
+      if(!Number.isFinite(count) || count <= 0) return alert("Count must be 1 or more.");
+
+      // store the event
+      await addDoc(collection(db,"events"),{
+        gameId: currentGameId,
+        type: "resource",
+        resource: res,
+        count,
+        createdAt: serverTimestamp()
+      });
+
+      // update tallies doc for this game (most recently updated one)
+      const qt = query(collection(db,"tallies"), orderBy("updatedAt","desc"), limit(25));
+      const snap = await getDocs(qt);
+      const match = snap.docs.find(d => d.data().gameId === currentGameId);
+      if(match?.ref){
+        await updateDoc(match.ref,{
+          [`tallies.${res}`]: increment(count),
+          updatedAt: serverTimestamp()
+        });
+      }
+    }
+
+    // --- Luck Score (dice deviation) ---
+    const rollProb = {2:1/36,3:2/36,4:3/36,5:4/36,6:5/36,7:6/36,8:5/36,9:4/36,10:3/36,11:2/36,12:1/36};
+    function normalCdf(x){
+      const t = 1/(1+0.2316419*Math.abs(x));
+      const d = 0.3989423*Math.exp(-x*x/2);
+      const p = d*t*(0.3193815 + t*(-0.3565638 + t*(1.781478 + t*(-1.821256 + t*1.330274))));
+      return x>=0 ? 1-p : p;
+    }
+    function computeLuck(counts){
+      const N = Object.values(counts).reduce((a,b)=>a+b,0);
+      if(N < 5) return { score: null, tag:"Not enough data", explain:"Log ~5+ rolls for a meaningful score.", width: 50 };
+
+      let chi = 0;
+      for(let r=2;r<=12;r++){
+        const exp = N*rollProb[r];
+        const obs = counts[r] || 0;
+        chi += (obs-exp)*(obs-exp)/Math.max(exp, 1e-9);
+      }
+      const df = 11;
+      const z = (chi - df)/Math.sqrt(2*df);
+      const pct = Math.round(100*normalCdf(z));
+      const score = Math.max(0, Math.min(100, Math.round((pct-50)*2 + 50))); // 0..100-ish
+
+      let tag = "Normal-ish";
+      if(score >= 88) tag = "Cursed 😭";
+      else if(score >= 72) tag = "Spicy";
+      else if(score <= 28) tag = "Smooth";
+      else if(score <= 12) tag = "Suspiciously perfect";
+
+      const explain = `Compares your roll frequencies to expected odds (chi²≈${chi.toFixed(2)} across ${N} rolls). Higher = more deviation.`;
+      const width = Math.max(6, Math.min(100, score)); // visible even at low values
+      return { score, tag, explain, width };
+    }
+
+    // --- Undo last event (best effort) ---
+    async function undoLast(){
+      if(!latestEventDocRef || !latestEventData){
+        setUndoStatus("Nothing to undo yet.");
+        return;
+      }
+
+      const e = latestEventData;
+
+      // If it was a resource event, decrement tallies
+      if(e.type === "resource"){
+        const qt = query(collection(db,"tallies"), orderBy("updatedAt","desc"), limit(25));
+        const snap = await getDocs(qt);
+        const match = snap.docs.find(d => d.data().gameId === currentGameId);
+        if(match?.ref){
+          await updateDoc(match.ref,{
+            [`tallies.${e.resource}`]: increment(-Number(e.count || 0)),
+            updatedAt: serverTimestamp()
+          });
+        }
+      }
+
+      // Delete the event doc
+      await deleteDoc(latestEventDocRef);
+      setUndoStatus("Undid last event.");
+      latestEventDocRef = null;
+      latestEventData = null;
+      setTimeout(()=>setUndoStatus(""), 2000);
+    }
+
+    function renderRollPills(rolls){
+      let html = "";
+      for(let r=2;r<=12;r++){
+        html += `<span class="pill">🎲 ${r}: <b>${rolls[r]||0}</b></span>`;
+      }
+      $("rollStats").innerHTML = html;
+    }
+
+    function renderResourceTable(tallies){
+      const t = tallies || {brick:0,wood:0,sheep:0,wheat:0,ore:0};
+      $("resourceStats").innerHTML = `
+        <table>
+          <thead><tr><th>Brick</th><th>Wood</th><th>Sheep</th><th>Wheat</th><th>Ore</th><th>Total</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>${t.brick}</td>
+              <td>${t.wood}</td>
+              <td>${t.sheep}</td>
+              <td>${t.wheat}</td>
+              <td>${t.ore}</td>
+              <td><b>${t.brick+t.wood+t.sheep+t.wheat+t.ore}</b></td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRecent(events){
+      const html = (events.slice(0, 14).map(e => {
+        if(e.type === "roll") return `<li>🎲 Rolled <b>${e.roll}</b></li>`;
+        if(e.type === "resource") return `<li>🧾 +<b>${e.count}</b> ${e.resource}</li>`;
+        return `<li>${e.type}</li>`;
+      }).join("")) || `<li><em>No events yet.</em></li>`;
+      $("recentEvents").innerHTML = `<ol>${html}</ol>`;
+    }
+
+    function listen(){
+      // Events: latest first
+      onSnapshot(
+        query(collection(db,"events"), orderBy("createdAt","desc"), limit(500)),
+        (snap) => {
+          const docs = snap.docs
+            .map(d => ({ ref: d.ref, data: d.data() }))
+            .filter(x => x.data.gameId === currentGameId);
+
+          // Track latest doc for undo
+          if(docs.length){
+            latestEventDocRef = docs[0].ref;
+            latestEventData = docs[0].data;
+          } else {
+            latestEventDocRef = null;
+            latestEventData = null;
+          }
+
+          const events = docs.map(x => x.data);
+
+          // Roll counts
+          const rolls = {};
+          for(let r=2;r<=12;r++) rolls[r]=0;
+          events.filter(e=>e.type==="roll").forEach(e=>rolls[e.roll]++);
+          const totalRolls = Object.values(rolls).reduce((a,b)=>a+b,0);
+          const seven = rolls[7] || 0;
+
+          $("rollCount").textContent = String(totalRolls);
+          $("sevenCount").textContent = String(seven);
+
+          renderRollPills(rolls);
+
+          // Luck score
+          const L = computeLuck(rolls);
+          if(L.score === null){
+            $("luckBig").textContent = "—";
+            $("luckTag").textContent = L.tag;
+            $("luckExplain").textContent = L.explain;
+            $("luckFill").style.width = "50%";
+          } else {
+            $("luckBig").textContent = `${L.score}/100`;
+            $("luckTag").textContent = L.tag;
+            $("luckExplain").textContent = L.explain;
+            $("luckFill").style.width = `${L.width}%`;
+          }
+
+          renderRecent(events);
+        }
+      );
+
+      // Tallies
+      onSnapshot(collection(db,"tallies"), (snap) => {
+        const t = snap.docs.map(d=>d.data()).find(x=>x.gameId===currentGameId);
+        renderResourceTable(t?.tallies);
+      });
+    }
+
+    // Wire buttons
+    $("createGameBtn").addEventListener("click", createGame);
+    $("loadGameBtn").addEventListener("click", loadLatestGame);
+    $("logRollBtn").addEventListener("click", logRoll);
+    $("logResourceBtn").addEventListener("click", logResource);
+    $("undoBtn").addEventListener("click", undoLast);
+    $("stickyUndo").addEventListener("click", undoLast);
+    $("stickyRoll7").addEventListener("click", ()=>logRollDirect(7));
+
+    // First-run UI
+    setTopBadge("No game loaded");
+  </script>
+</body>
+</html>
